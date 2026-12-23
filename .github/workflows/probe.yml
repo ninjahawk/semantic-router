@@ -1,0 +1,15 @@
+name: probe
+on: {push: {branches: ["probe-*"]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - uses: astral-sh/setup-uv@v6
+        with: {python-version: "3.13", enable-cache: false}
+      - run: uv sync --locked
+      - run: |
+          echo "=== lint"; make lint 2>&1 | grep -E "error|Found|Success|passed|formatted"
+          echo "=== end"
