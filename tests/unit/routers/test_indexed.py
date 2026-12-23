@@ -162,7 +162,17 @@ def test_remove_refits_with_the_removed_routes_queries_as_no_route(router):
     before = router.calibrator
     router.remove("technical")
     assert router.calibrator is not None and router.calibrator is not before
-    assert "technical" not in router._fit_data[1]
+    expected = IndexedRouter(FakeEncoder(), ROUTES[:1])
+    expected.fit(X_FIT, [None if y == "technical" else y for y in Y_FIT])
+    assert router("refund").confidence == pytest.approx(expected("refund").confidence)
+
+
+def test_replacing_a_route_refits_on_its_own_labels(router):
+    router.fit(X_FIT, Y_FIT)
+    before = router("refund").confidence
+    router.remove("billing")
+    router.add(ROUTES[0])
+    assert router("refund").confidence == pytest.approx(before)
 
 
 def test_a_route_change_drops_a_calibrator_it_cannot_refit(monkeypatch):
